@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-HOST=www.akademiaansible.pl
+HOST=www.akademiaansible.pl   # host the old WordPress answered on
+CANON=akademiaansible.pl      # public address of the static site (no www)
 SITE=https://$HOST
 PAGES=(/ /oferta/ /o-mnie/ /polecane/)
 
@@ -34,13 +35,13 @@ for f in $(find . -name '*.html'); do
   perl -0pi -e '
     s#(?:https?:)?(\\?/)\1(www\.)?akademiaansible\.pl\1#$1#g;           # absolute and //host -> root-relative
     s#<link rel=["\x27](alternate|https://api\.w\.org/|EditURI|wlwmanifest|shortlink|pingback)["\x27][^>]*/?>\s*##g;
-    s#<link rel="canonical" href="[^"]*"#<link rel="canonical" href="https://www.akademiaansible.pl'"$page"'"#;
+    s#<link rel="canonical" href="[^"]*"#<link rel="canonical" href="https://'"$CANON$page"'"#;
     s#<script[^>]*>\s*window\._wpemojiSettings.*?</script>\s*##s;        # emoji loader (calls wp-includes)
   ' "$f"
 done
 
 # 4. GitHub Pages / Cloudflare Pages extras
-echo "$HOST" > CNAME
+echo "$CANON" > CNAME
 touch .nojekyll
 
 echo "== left-over absolute links:"; grep -rlE 'akademiaansible\.pl/(wp-|xmlrpc|feed)' --include=*.html . || echo none
